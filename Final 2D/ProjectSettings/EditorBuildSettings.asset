@@ -6,10 +6,30 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/LastKeyGameplay/StoryPresentation/Title.unity
+    guid: 4b525557f45a41ab87df13eb4db93916
+  - enabled: 1
+    path: Assets/Scenes/Gameplay.unity
+    guid: 384d1b45571d54ba8aa9d9896513c45e
+  - enabled: 1
+    path: Assets/LastKeyGameplay/Story/Eyes.unity
+    guid: a98ad5b67728b48d9b3df3a659aa2981
+  - enabled: 1
+    path: Assets/LastKeyGameplay/Story/Brain.unity
+    guid: 871d652f308664d52836dc6d951cd466
+  - enabled: 1
+    path: Assets/LastKeyGameplay/Story/Hands.unity
+    guid: e661a4ee78ee84349b72f108f54c1597
+  - enabled: 1
+    path: Assets/LastKeyGameplay/Story/Heart.unity
+    guid: 312457270b1bb42c99ea9f1e52288d09
+  - enabled: 1
+    path: Assets/LastKeyGameplay/Story/FinalAudit.unity
+    guid: 801c25e90db7c4ab6896b50e7114c925
+  - enabled: 0
     path: Assets/Scenes/Main.unity
     guid: 2cda990e2423bbf4892e6590ba056729
   - enabled: 0
     path: Assets/Lectures/W10L1/W10L1.unity
-    guid: 87e541c3ef44d4337b942f6b124154ab
+    guid: 00000000000000000000000000000000
   m_configObjects: {}
-  m_UseUCBPForAssetBundles: 0

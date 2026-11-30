@@ -1,44 +1,46 @@
 using UnityEngine;
 
-// Add an enum to represent an item's rarity.
-
 public class Kickable : MonoBehaviour
 {
     [SerializeField] private Rigidbody2D _rigidbody;
-    [SerializeField] private GameObject _explosionVfxPrefab;
-    // Add a member variable to represent this item's rarity.
 
     private bool _wasKicked;
+    private bool _exploded;
     private GameController _gameController;
 
-    // ------------------------------------------------------------------------
-    // You don't need to code in this method :)
-    private void Start ()
+    private void Start()
     {
-        _gameController = GameObject.FindFirstObjectByType<GameController>();
+        _gameController = FindFirstObjectByType<GameController>();
     }
 
-    // ------------------------------------------------------------------------
     public void Kick(Vector3 force)
     {
-        // Set the 'was kicked' flag.
+        if (_wasKicked)
+            return;
 
-        // Add the input force to the rigidbody to make the item fly.
+        if (_rigidbody == null)
+            _rigidbody = GetComponent<Rigidbody2D>();
+        if (_rigidbody == null)
+            return;
 
-        // Let the GameController know this object was kicked.
+        TradeItem tradeItem = GetComponent<TradeItem>();
+        if (tradeItem != null && !tradeItem.PrepareKick())
+            return;
+
+        _wasKicked = true;
+        _rigidbody.AddForce(force, ForceMode2D.Impulse);
+        if (_gameController != null)
+            _gameController.Kicked();
     }
 
-    // ------------------------------------------------------------------------
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // If this object was kicked, explode.
-    }
+        if (!_wasKicked || _exploded)
+            return;
 
-    // ------------------------------------------------------------------------
-    private void Explode()
-    {
-        // Create the explosion VFX.
-
-        // Destroy this item.
+        _exploded = true;
+        Vector2 contact = collision.GetContact(0).point;
+        KickExplosion.Play(new Vector3(contact.x, contact.y, transform.position.z));
+        Destroy(gameObject);
     }
 }
