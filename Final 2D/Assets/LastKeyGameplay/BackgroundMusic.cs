@@ -41,7 +41,7 @@ internal sealed class BackgroundMusic : MonoBehaviour
 
     private void SceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.path == TitleScene || scene.path.StartsWith(StoryFolder, System.StringComparison.Ordinal))
+        if (scene.path == TitleScene || IsStoryScene(scene))
             Play(_story);
         else if (scene.path == GameplayScene && mode == LoadSceneMode.Single)
             Play(_gameplay);
@@ -51,10 +51,22 @@ internal sealed class BackgroundMusic : MonoBehaviour
 
     private void SceneUnloaded(Scene scene)
     {
-        if (scene.path.StartsWith(StoryFolder, System.StringComparison.Ordinal) &&
-            SceneManager.GetSceneByPath(GameplayScene).isLoaded)
-            Play(_gameplay);
+        if (!IsStoryScene(scene) || !SceneManager.GetSceneByPath(GameplayScene).isLoaded)
+            return;
+
+        // The next story scene can already be visible when the previous one unloads.
+        for (int index = 0; index < SceneManager.sceneCount; index++)
+        {
+            Scene loadedScene = SceneManager.GetSceneAt(index);
+            if (loadedScene != scene && loadedScene.isLoaded && IsStoryScene(loadedScene))
+                return;
+        }
+
+        Play(_gameplay);
     }
+
+    private static bool IsStoryScene(Scene scene) =>
+        scene.path.StartsWith(StoryFolder, System.StringComparison.Ordinal);
 
     private void Play(AudioClip clip)
     {

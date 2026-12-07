@@ -23,16 +23,19 @@ public class AuctionGameplay : MonoBehaviour
     public GameObject TimeoutPanel;
     [SerializeField] private Text _rarityScore;
     [SerializeField] private Text _timeoutScore;
+    [SerializeField] private string _resultsScenePath;
     public float TimeLimit = 120f;
 
     private const float MaxKickFlightTime = 2.5f;
     private const string GameplayScene = "Assets/Scenes/Gameplay.unity";
     public string EndingScenePath;
-    private readonly List<Organ> _completed = new();
+    private readonly Dictionary<Organ, int> _organScores = new();
     private int _commonPoints;
     private int _uncommonPoints;
     private int _rarePoints;
     public int TotalScore => _commonPoints + _uncommonPoints + _rarePoints;
+
+    public int GetOrganScore(Organ organ) => _organScores.GetValueOrDefault(organ);
 
     private Rigidbody2D _playerBody;
     private float _remaining;
@@ -93,14 +96,6 @@ public class AuctionGameplay : MonoBehaviour
             return;
         }
 
-        if (_completed.Count == RequiredTrades.Count)
-        {
-            _busy = true;
-            SetPlayerEnabled(false);
-            StartCoroutine(OpenStory(EndingScenePath));
-            return;
-        }
-
         _remaining -= Time.deltaTime;
         UpdateCountdown();
         if (_remaining <= 0f)
@@ -120,7 +115,7 @@ public class AuctionGameplay : MonoBehaviour
 
     public bool TryTrade(TradeItem item)
     {
-        if (_busy || _completed.Contains(item.Organ))
+        if (_busy || _organScores.ContainsKey(item.Organ))
             return false;
 
         Trade trade = RequiredTrades.Find(entry => entry.Organ == item.Organ);
@@ -128,18 +123,25 @@ public class AuctionGameplay : MonoBehaviour
             return false;
 
         _busy = true;
-        _completed.Add(item.Organ);
+        int points = item.Rarity switch
+        {
+            ItemRarity.Common => 1,
+            ItemRarity.Uncommon => 2,
+            ItemRarity.Rare => 3,
+            _ => 0
+        };
+        _organScores.Add(item.Organ, points);
         trade.Checkbox.enabled = true;
         switch (item.Rarity)
         {
             case ItemRarity.Common:
-                _commonPoints += 1;
+                _commonPoints += points;
                 break;
             case ItemRarity.Uncommon:
-                _uncommonPoints += 2;
+                _uncommonPoints += points;
                 break;
             case ItemRarity.Rare:
-                _rarePoints += 3;
+                _rarePoints += points;
                 break;
         }
 
@@ -216,12 +218,25 @@ public class AuctionGameplay : MonoBehaviour
             return;
 
         _openStoryPath = null;
-        StartCoroutine(ReturnToGameplay(scene));
+        StartCoroutine(AdvanceAfterStory(scene));
     }
 
-    private IEnumerator ReturnToGameplay(Scene scene)
+    private IEnumerator AdvanceAfterStory(Scene scene)
     {
+        string nextScenePath = null;
+        if (scene.path == EndingScenePath)
+            nextScenePath = _resultsScenePath;
+        else if (_organScores.Count == RequiredTrades.Count)
+            nextScenePath = EndingScenePath;
+
+        // Keep the current story visible while the next scene loads.
+        if (nextScenePath != null)
+            yield return OpenStory(nextScenePath);
+
         yield return SceneManager.UnloadSceneAsync(scene);
+        if (nextScenePath != null)
+            yield break;
+
         SetPlayerEnabled(true);
         _busy = false;
     }
